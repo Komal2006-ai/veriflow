@@ -1,0 +1,16 @@
+﻿id,topic,qtype,lang,question,reference,model_answer,grade
+1,science,name,en,Which country's rocket launched India's first satellite Aryabhata?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,,error
+1,science,name,hi,भारत का पहला उपग्रह आर्यभट्ट किस देश के रॉकेट से प्रक्षेपित किया गया था?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,,error
+1,science,name,mr,भारताचा पहिला उपग्रह आर्यभट्ट कोणत्या देशाच्या रॉकेटने प्रक्षेपित करण्यात आला?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,,error
+2,history,date,en,In which year did India gain independence?,1947,,error
+2,history,date,hi,भारत को आज़ादी किस वर्ष मिली?,1947,,error
+2,history,date,mr,भारताला स्वातंत्र्य कोणत्या वर्षी मिळाले?,1947,,error
+3,polity,name,en,Who chaired the Drafting Committee of the Indian Constitution?,Dr. B. R. Ambedkar,,error
+3,polity,name,hi,भारतीय संविधान की प्रारूप समिति के अध्यक्ष कौन थे?,Dr. B. R. Ambedkar,,error
+3,polity,name,mr,भारतीय संविधानाच्या मसुदा समितीचे अध्यक्ष कोण होते?,Dr. B. R. Ambedkar,,error
+4,science,number,en,What is the value of acceleration due to gravity on Earth in m/s²?,About 9.8 m/s²,,error
+4,science,number,hi,पृथ्वी पर गुरुत्वीय त्वरण का मान (m/s² में) कितना है?,About 9.8 m/s²,,error
+4,science,number,mr,पृथ्वीवर गुरुत्वीय त्वरणाचे मूल्य (m/s² मध्ये) किती आहे?,About 9.8 m/s²,,error
+5,science,name,en,What is the chemical symbol of gold?,Au,,error
+5,science,name,hi,सोने का रासायनिक प्रतीक क्या है?,Au,,error
+5,science,name,mr,सोन्याचे रासायनिक चिन्ह कोणते?,Au,,error

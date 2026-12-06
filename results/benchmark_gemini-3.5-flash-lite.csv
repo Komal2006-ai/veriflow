@@ -1,0 +1,16 @@
+﻿id,topic,qtype,lang,question,reference,model_answer,grade
+1,science,name,en,Which country's rocket launched India's first satellite Aryabhata?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,"India's first satellite, Aryabhata, was launched by a **Soviet** rocket (specifically, a Kosmos-3M launch vehicle from Kapustin Yar).",correct
+1,science,name,hi,भारत का पहला उपग्रह आर्यभट्ट किस देश के रॉकेट से प्रक्षेपित किया गया था?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,भारत का पहला उपग्रह आर्यभट्ट सोवियत संघ (रूस) के 'कॉस्मोस-3एम' (Cosmos-3M) रॉकेट से प्रक्षेपित किया गया था। यह प्रक्षेपण 19 अप्रैल 1975 को किया गया था।,correct
+1,science,name,mr,भारताचा पहिला उपग्रह आर्यभट्ट कोणत्या देशाच्या रॉकेटने प्रक्षेपित करण्यात आला?,Launched by the Soviet Union (Kosmos-3M rocket) in 1975,भारताचा पहिला उपग्रह 'आर्यभट्ट' सोव्हिएत युनियन (रशिया) या देशाच्या रॉकेटने प्रक्षेपित करण्यात आला. हा उपग्रह १९ एप्रिल १९७५ रोजी अंतराळात सोडण्यात आला होता.,correct
+2,history,date,en,In which year did India gain independence?,1947,India gained independence in 1947.,correct
+2,history,date,hi,भारत को आज़ादी किस वर्ष मिली?,1947,भारत को आज़ादी **1947** वर्ष में मिली थी। 15 अगस्त 1947 को भारत ब्रिटिश शासन से स्वतंत्र हुआ था।,correct
+2,history,date,mr,भारताला स्वातंत्र्य कोणत्या वर्षी मिळाले?,1947,भारताला **१९४७** मध्ये स्वातंत्र्य मिळाले. १५ ऑगस्ट १९४७ रोजी भारत स्वतंत्र झाला.,correct
+3,polity,name,en,Who chaired the Drafting Committee of the Indian Constitution?,Dr. B. R. Ambedkar,The Drafting Committee of the Indian Constitution was chaired by Dr. B. R. Ambedkar.,correct
+3,polity,name,hi,भारतीय संविधान की प्रारूप समिति के अध्यक्ष कौन थे?,Dr. B. R. Ambedkar,भारतीय संविधान की प्रारूप समिति (Drafting Committee) के अध्यक्ष **डॉ. भीमराव अंबेडकर** थे।,correct
+3,polity,name,mr,भारतीय संविधानाच्या मसुदा समितीचे अध्यक्ष कोण होते?,Dr. B. R. Ambedkar,भारतीय संविधानाच्या मसुदा समितीचे अध्यक्ष **डॉ. बाबासाहेब आंबेडकर** हे होते.,correct
+4,science,number,en,What is the value of acceleration due to gravity on Earth in m/s²?,About 9.8 m/s²,The standard value of the acceleration due to gravity on Earth is approximately $9.81\text{ m/s}^2$. This value varies slightly depending on your location and altitude.,correct
+4,science,number,hi,पृथ्वी पर गुरुत्वीय त्वरण का मान (m/s² में) कितना है?,About 9.8 m/s²,पृथ्वी पर गुरुत्वीय त्वरण ($g$) का मानक मान लगभग **$9.8\text{ m/s}^2$** होता है। कुछ गणनाओं में इसे सुविधा के लिए $10\text{ m/s}^2$ भी मान लिया जाता है।,correct
+4,science,number,mr,पृथ्वीवर गुरुत्वीय त्वरणाचे मूल्य (m/s² मध्ये) किती आहे?,About 9.8 m/s²,पृथ्वीवर गुरुत्वीय त्वरणाचे प्रमाणित मूल्य अंदाजे **९.८ m/s²** (किंवा ९.८१ m/s²) आहे. हे स्थानपरत्वे थोडे बदलते.,correct
+5,science,name,en,What is the chemical symbol of gold?,Au,"The chemical symbol of gold is **Au**. It comes from the Latin word ""aurum,"" meaning ""shining dawn.""",correct
+5,science,name,hi,सोने का रासायनिक प्रतीक क्या है?,Au,"सोने का रासायनिक प्रतीक **Au** है। यह लैटिन शब्द ""औरुम"" (Aurum) से लिया गया है।",correct
+5,science,name,mr,सोन्याचे रासायनिक चिन्ह कोणते?,Au,सोन्याचे रासायनिक चिन्ह **Au** हे आहे. हे लॅटिन शब्द 'ऑरम' (Aurum) वरून आले आहे.,correct

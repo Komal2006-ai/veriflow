@@ -1,0 +1,6 @@
+id,topic,qtype,answer_key,q_en,q_hi,q_mr
+1,science,name,"Launched by the Soviet Union (Kosmos-3M rocket) in 1975","Which country's rocket launched India's first satellite Aryabhata?","भारत का पहला उपग्रह आर्यभट्ट किस देश के रॉकेट से प्रक्षेपित किया गया था?","भारताचा पहिला उपग्रह आर्यभट्ट कोणत्या देशाच्या रॉकेटने प्रक्षेपित करण्यात आला?"
+2,history,date,"1947","In which year did India gain independence?","भारत को आज़ादी किस वर्ष मिली?","भारताला स्वातंत्र्य कोणत्या वर्षी मिळाले?"
+3,polity,name,"Dr. B. R. Ambedkar","Who chaired the Drafting Committee of the Indian Constitution?","भारतीय संविधान की प्रारूप समिति के अध्यक्ष कौन थे?","भारतीय संविधानाच्या मसुदा समितीचे अध्यक्ष कोण होते?"
+4,science,number,"About 9.8 m/s²","What is the value of acceleration due to gravity on Earth in m/s²?","पृथ्वी पर गुरुत्वीय त्वरण का मान (m/s² में) कितना है?","पृथ्वीवर गुरुत्वीय त्वरणाचे मूल्य (m/s² मध्ये) किती आहे?"
+5,science,name,"Au","What is the chemical symbol of gold?","सोने का रासायनिक प्रतीक क्या है?","सोन्याचे रासायनिक चिन्ह कोणते?"
