@@ -53,9 +53,9 @@ def _throttle():
     _last_call = time.time()
 
 
-def _generate(contents, config=None, retries=4):
-    """Gemini call with throttling and automatic retry on rate limits."""
-    for _ in range(retries):
+def _generate(contents, config=None, retries=5):
+    """Gemini call with throttling, retry on rate limits, and retry on overload (503)."""
+    for attempt in range(retries):
         _throttle()
         try:
             return _get_gemini().models.generate_content(
@@ -69,8 +69,13 @@ def _generate(contents, config=None, retries=4):
                 print(f"[rate limit] waiting {delay:.0f}s ...")
                 time.sleep(delay)
                 continue
+            if "503" in msg or "UNAVAILABLE" in msg or "overloaded" in msg.lower():
+                delay = 5 * (2 ** attempt)  # 5, 10, 20, 40, 80 seconds
+                print(f"[server busy] retrying in {delay}s (attempt {attempt + 1}/{retries}) ...")
+                time.sleep(delay)
+                continue
             raise
-    raise RuntimeError("Gemini rate limit: retries exhausted")
+    raise RuntimeError("Gemini is busy or rate limited: retries exhausted")
 
 # 1. Gemini JSON response with caching
 @cached("gemini_json")
