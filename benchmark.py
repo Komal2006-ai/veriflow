@@ -15,26 +15,28 @@ import pandas as pd
 
 from pipeline import GEMINI_MODEL, _gemini_json, ask_model
 
-LANGS = {"en": "q_en", "hi": "q_hi", "mr": "q_mr"}
+LANGS = {"en": "q_en", "hi": "q_hi", "mr": "q_mr", "hing": "q_hinglish"}
 PAUSE_SECONDS = 1.0  # small pause between questions to avoid rate limits
 SUFFIX = "\n\n(Answer in the same language as the question, in one or two short sentences.)"
 
 
 def grade_answers(question_en, reference, answers):
-    """One judge call per question: grades the English, Hindi and Marathi answers together."""
+    """One judge call per question: grades all language answers together."""
     block = "\n".join(f"{lang}: {ans or '(no answer)'}" for lang, ans in answers.items())
+    example = "{" + ", ".join(f'"{lang}": "..."' for lang in answers) + "}"
     prompt = f"""You are grading answers to a factual question against a reference answer.
 
 Question (English): {question_en}
 Reference answer: {reference}
 
-For each answer below (written in different languages), reply with one of:
+For each answer below (written in different languages; "hing" means Hindi written in
+English letters), reply with one of:
 - "correct": it states the same fact as the reference (ignore language, wording, and
   numeral script, e.g. १९७५ means 1975)
 - "incorrect": it states a different fact or contradicts the reference
 - "no_answer": it refuses or does not answer
 
-Return JSON exactly like: {{"en": "...", "hi": "...", "mr": "..."}}
+Return JSON exactly like: {example}
 
 ANSWERS:
 {block}"""
@@ -55,20 +57,23 @@ def run_benchmark(limit=None):
     for i, q in df.iterrows():
         print(f"[{i + 1}/{len(df)}] {q['q_en']}")
         answers = {}
+        questions = {}
         for lang, col in LANGS.items():
-            question = str(q[col]).strip()
-            answers[lang] = ask_model(question + SUFFIX) if question else ""
+            question = str(q.get(col, "")).strip()
+            if question:  # skip languages that have no question in the CSV
+                questions[lang] = question
+                answers[lang] = ask_model(question + SUFFIX)
 
         grades = grade_answers(q["q_en"], q["answer_key"], answers)
 
-        for lang, col in LANGS.items():
+        for lang in answers:
             rows.append(
                 {
                     "id": q["id"],
                     "topic": q["topic"],
                     "qtype": q["qtype"],
                     "lang": lang,
-                    "question": q[col],
+                    "question": questions[lang],
                     "reference": q["answer_key"],
                     "model_answer": answers[lang],
                     "grade": grades[lang],
@@ -102,9 +107,12 @@ def summarise(results):
 
 
 def hall_of_fails(results, n=5):
-    """Questions the model got right in English but wrong in Hindi or Marathi."""
+    """Questions the model got right in English but wrong in another language."""
     wide = results.pivot(index="id", columns="lang", values="grade")
-    ids = wide[(wide["en"] == "correct") & ((wide["hi"] == "incorrect") | (wide["mr"] == "incorrect"))].index
+    other = [c for c in wide.columns if c != "en"]
+    ids = wide[
+        (wide["en"] == "correct") & (wide[other] == "incorrect").any(axis=1)
+    ].index
     return results[(results["id"].isin(ids)) & (results["grade"] == "incorrect")].head(n)
 
 

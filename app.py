@@ -22,7 +22,7 @@ LABELS = {
     "contradicted": "Contradicted",
     "insufficient": "Not enough evidence",
 }
-LANG_NAMES = {"en": "English", "hi": "Hindi", "mr": "Marathi"}
+LANG_NAMES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "hing": "Hinglish"}
 
 # Plain-code rule for source quality (more consistent than asking the model)
 REFERENCE_HINTS = (
