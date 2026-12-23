@@ -1,0 +1,41 @@
+id,label,claim
+1,supported,India gained independence from British rule in 1947.
+2,supported,The Jallianwala Bagh massacre took place in 1919.
+3,supported,Dr. Rajendra Prasad was the first President of India.
+4,supported,The atomic number of carbon is 6.
+5,supported,The Hirakud Dam is built on the Mahanadi river.
+6,supported,The Reserve Bank of India began operations in 1935.
+7,supported,GST was implemented in India in 2017.
+8,supported,Article 21A of the Constitution of India provides free and compulsory education to children aged 6 to 14 years.
+9,supported,The maximum amount that can be deposited in a PPF account in one financial year is Rs 150000.
+10,supported,The Poona Pact was signed in 1932.
+11,supported,The First Battle of Panipat was fought in 1526.
+12,supported,Raja Ram Mohan Roy founded the Brahmo Samaj.
+13,supported,The Tropic of Cancer passes through 8 Indian states.
+14,supported,Bankim Chandra Chatterjee wrote the song Vande Mataram.
+15,supported,James Chadwick discovered the neutron.
+16,supported,14 major commercial banks were nationalised in India in 1969.
+17,supported,Nanda Devi is the highest mountain peak located entirely within India.
+18,supported,Aryabhata was India's first satellite.
+19,supported,The Constitution of India was adopted on 26 November 1949.
+20,supported,Chhatrapati Shivaji Maharaj was crowned at Raigad Fort in 1674.
+21,contradicted,India gained independence from British rule in 1950.
+22,contradicted,The Jallianwala Bagh massacre took place in 1930.
+23,contradicted,Jawaharlal Nehru was the first President of India.
+24,contradicted,The atomic number of carbon is 12.
+25,contradicted,The Hirakud Dam is built on the Godavari river.
+26,contradicted,The Reserve Bank of India began operations in 1947.
+27,contradicted,GST was implemented in India in 2014.
+28,contradicted,Article 14 of the Constitution of India provides free and compulsory education to children aged 6 to 14 years.
+29,contradicted,The maximum amount that can be deposited in a PPF account in one financial year is Rs 500000.
+30,contradicted,Aryabhata was launched by NASA.
+31,contradicted,The First Battle of Panipat was fought in 1757.
+32,contradicted,Swami Vivekananda founded the Brahmo Samaj.
+33,contradicted,The Tropic of Cancer passes through 12 Indian states.
+34,contradicted,Rabindranath Tagore wrote the song Vande Mataram.
+35,contradicted,Ernest Rutherford discovered the neutron.
+36,contradicted,14 major commercial banks were nationalised in India in 1991.
+37,contradicted,Kangchenjunga is the highest mountain peak located entirely within India.
+38,contradicted,The original Constitution of India had 250 Articles.
+39,contradicted,Under the RTI Act 2005 a Public Information Officer must normally provide information within 90 days.
+40,contradicted,The minimum age required to contest the election for President of India is 25 years.
