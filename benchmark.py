@@ -65,6 +65,9 @@ def run_benchmark(limit=None):
                 answers[lang] = ask_model(question + SUFFIX)
 
         grades = grade_answers(q["q_en"], q["answer_key"], answers)
+        for lang in answers:
+            if not answers[lang]:
+                grades[lang] = "error"  # failed call: excluded from scoring, not counted as wrong
 
         for lang in answers:
             rows.append(
