@@ -100,14 +100,16 @@ def show_report(answer, results, key):
     n = len(results)
     s = c["supported"]
     share = s / n
-    if share >= 0.8:
+    if c["contradicted"] == 0 and share < 0.5:
+        overall, note = "Could not confirm", "Reliable evidence was not found for most claims. Check the sources by hand."
+    elif share >= 0.8:
         overall, note = "Mostly accurate", "Most claims are supported by evidence."
     elif share >= 0.5:
         overall, note = "Mixed accuracy", "Some claims are not supported. Check the details below."
     else:
         overall, note = "Mostly unreliable", "Most claims are not supported by evidence."
 
-    st.success("Verification complete. Here's what we found in the answer:")
+    st.caption("Rule: share of claims supported by evidence (80%+ mostly accurate, 50-79% mixed, below 50% mostly unreliable). If no claim was disproved, the label is 'Could not confirm'.")
     col1, col2, col3 = st.columns([1.1, 1, 1.4])
     with col1:
         deg = int(share * 360)
