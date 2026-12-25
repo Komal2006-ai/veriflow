@@ -9,6 +9,7 @@ import os
 import re
 import time
 
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -23,7 +24,7 @@ VALID_VERDICTS = {"supported", "contradicted", "insufficient"}
 _gemini = None
 _tavily = None
 
-MIN_GAP = float(os.getenv("GEMINI_MIN_GAP", "4.5"))  # seconds between real Gemini calls
+MIN_GAP = float(os.getenv("GEMINI_MIN_GAP", "4.5"))
 _last_call = 0.0
 
 
@@ -47,40 +48,65 @@ def _get_tavily():
 
 def _throttle():
     global _last_call
+
     wait = MIN_GAP - (time.time() - _last_call)
+
     if wait > 0:
         time.sleep(wait)
+
     _last_call = time.time()
 
 
 def _generate(contents, config=None, retries=5):
-    """Gemini call with throttling, retry on rate limits, and retry on overload (503)."""
+    """Gemini call with throttling and retries for rate limits and overload."""
+
     for attempt in range(retries):
         _throttle()
+
         try:
             return _get_gemini().models.generate_content(
-                model=GEMINI_MODEL, contents=contents, config=config
+                model=GEMINI_MODEL,
+                contents=contents,
+                config=config
             )
+
         except Exception as e:
             msg = str(e)
+
             if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
                 m = re.search(r"retry in ([\d.]+)s", msg)
                 delay = float(m.group(1)) + 2 if m else 20
+
                 print(f"[rate limit] waiting {delay:.0f}s ...")
                 time.sleep(delay)
                 continue
-            if "503" in msg or "UNAVAILABLE" in msg or "overloaded" in msg.lower():
-                delay = 5 * (2 ** attempt)  # 5, 10, 20, 40, 80 seconds
-                print(f"[server busy] retrying in {delay}s (attempt {attempt + 1}/{retries}) ...")
+
+            if (
+                "503" in msg
+                or "UNAVAILABLE" in msg
+                or "overloaded" in msg.lower()
+            ):
+                delay = 5 * (2 ** attempt)
+
+                print(
+                    f"[server busy] retrying in {delay}s "
+                    f"(attempt {attempt + 1}/{retries}) ..."
+                )
+
                 time.sleep(delay)
                 continue
+
             raise
+
     raise RuntimeError("Gemini is busy or rate limited: retries exhausted")
 
+
 # 1. Gemini JSON response with caching
+
 @cached("gemini_json")
 def _gemini_json(prompt):
-    """Call Gemini and return parsed JSON (dict). Returns {} on failure."""
+    """Call Gemini and return parsed JSON. Returns {} on failure."""
+
     try:
         response = _generate(
             prompt,
@@ -89,7 +115,9 @@ def _gemini_json(prompt):
                 temperature=0,
             ),
         )
+
         return json.loads(response.text)
+
     except Exception as e:
         print(f"[gemini_json error] {e}")
         return {}
@@ -98,15 +126,82 @@ def _gemini_json(prompt):
 @cached("ask")
 def ask_model(question):
     """Ask a model a question (used by Ask & Verify and the benchmark)."""
+
     try:
         response = _generate(question)
         return response.text.strip()
+
     except Exception as e:
         print(f"[ask_model error] {e}")
         return ""
 
 
+# 2. Evidence and quote validation helpers
+
+REFERENCE_HINTS = (
+    ".gov",
+    ".nic.in",
+    ".edu",
+    ".ac.in",
+    "wikipedia.org",
+    "britannica.com",
+    "who.int",
+    "un.org",
+    "indiankanoon.org",
+    "livelaw.in",
+    "barandbench.com",
+    "thehindu.com",
+    "indianexpress.com",
+)
+
+
+def _is_reference(url):
+    """Check whether a URL belongs to a recognized reference domain."""
+
+    host = urlparse(url).netloc.lower()
+
+    return any(hint in host for hint in REFERENCE_HINTS)
+
+
+def _norm(s):
+    """Normalize text for evidence comparison."""
+
+    s = re.sub(r"(?<=\d),(?=\d)", "", str(s).lower())
+
+    return re.sub(r"[^\w]+", " ", s).strip()
+
+
+def _quote_is_grounded(claim, quote, evidence):
+    """
+    Check whether the quote appears in retrieved evidence
+    and contains every number used in the claim.
+    """
+
+    q = _norm(quote)
+
+    if not q:
+        return False
+
+    corpus = _norm(
+        " ".join(e.get("content", "") for e in evidence)
+    )
+
+    if q not in corpus:
+        return False
+
+    q_tokens = set(q.split())
+
+    numbers = [
+        token
+        for token in _norm(claim).split()
+        if any(char.isdigit() for char in token)
+    ]
+
+    return all(token in q_tokens for token in numbers)
+
+
 # 3. Extract factual claims
+
 def extract_claims(text):
     """Split an AI answer into small, checkable factual claims."""
 
@@ -146,6 +241,7 @@ TEXT:
 
 
 # 4. Search web evidence with caching
+
 @cached("search")
 def search_evidence(query, max_results=5):
     """Search the web for evidence. Returns a list of dictionaries."""
@@ -177,9 +273,9 @@ def search_evidence(query, max_results=5):
 
 
 # 5. Judge a claim using retrieved evidence
+
 def judge_claim(claim, evidence):
     """Compare a claim ONLY against the retrieved evidence."""
-
     if not evidence:
         return {
             "verdict": "insufficient",
@@ -191,8 +287,9 @@ def judge_claim(claim, evidence):
             "correction": None,
         }
 
+    n = len(evidence)
     numbered = "\n\n".join(
-        f"[{i}] {e['title']} ({e['url']})\n{e['content']}"
+        f"[{i}] {e.get('title', '')} ({e.get('url', '')})\n{e.get('content', '')}"
         for i, e in enumerate(evidence)
     )
 
@@ -206,17 +303,20 @@ Verdicts:
 
 Rules:
 - If the sources only mention the topic but do not state the specific fact, answer "insufficient".
-- "evidence_quote": one short sentence copied from the evidence that you relied on (empty if none).
+- "supporting_indices": the numbers of EVERY evidence item that clearly states the claim is true.
+- "contradicting_indices": the numbers of EVERY evidence item that clearly states something different.
+  If the evidence items disagree with each other, fill in BOTH lists.
+- "evidence_quote": one short sentence copied exactly from the evidence that you relied on (empty if none).
+- Every number, section number, year, amount and name in the CLAIM must appear in your
+  evidence_quote. If the quote does not contain them, answer "insufficient".
 - "source_index": the number of the evidence item you relied on (or null).
-- "strength": "strong" if from an official, reputable source (government, university,
-  major reference, established news); otherwise "weak".
 - "correction": ONLY if verdict is "contradicted" AND the evidence clearly states the right
   fact, write the corrected fact in one sentence. Otherwise null.
 - "reason": one short sentence in English explaining the verdict.
 
 Return JSON exactly like:
 {{"verdict": "...", "reason": "...", "evidence_quote": "...", "source_index": 0,
-  "strength": "...", "correction": null}}
+  "supporting_indices": [0], "contradicting_indices": [], "correction": null}}
 
 CLAIM:
 {claim}
@@ -226,39 +326,72 @@ EVIDENCE:
 
     data = _gemini_json(prompt)
 
-    verdict = str(
-        data.get("verdict", "insufficient")
-    ).lower().strip()
+    def _indices(key):
+        vals = data.get(key) or []
+        if not isinstance(vals, list):
+            return []
+        return [
+            i for i in vals
+            if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n
+        ]
 
-    if verdict not in VALID_VERDICTS:
-        verdict = "insufficient"
+    sup = _indices("supporting_indices")
+    con = _indices("contradicting_indices")
 
     idx = data.get("source_index")
+    idx_ok = isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < n
 
-    source_url = ""
-    source_title = ""
+    verdict = str(data.get("verdict", "insufficient")).lower().strip()
+    if verdict not in VALID_VERDICTS:
+        verdict = "insufficient"
+    reason = data.get("reason", "")
 
-    if isinstance(idx, int) and 0 <= idx < len(evidence):
-        source_url = evidence[idx]["url"]
-        source_title = evidence[idx]["title"]
+    if not sup and idx_ok and verdict == "supported":
+        sup = [idx]
 
-    correction = data.get("correction")
+    conflict_msg = (
+        "Sources disagree about this fact, so it cannot be confirmed. "
+        "Check the sources by hand."
+    )
 
-    if verdict != "contradicted":
-        correction = None
+    if verdict == "supported":
+        if con:
+            verdict, reason = "insufficient", conflict_msg
+        elif not _quote_is_grounded(claim, data.get("evidence_quote", ""), evidence):
+            verdict = "insufficient"
+            reason = "The retrieved evidence did not clearly contain this specific fact."
+        elif not (any(_is_reference(evidence[i].get("url", "")) for i in sup) or len(sup) >= 2):
+            verdict = "insufficient"
+            reason = "Only one non-official source supports this claim, so it is not confirmed."
+    elif verdict == "contradicted" and sup:
+        verdict, reason = "insufficient", conflict_msg
+
+    basis = sup if sup else ([idx] if idx_ok else [])
+    strength = (
+        "strong"
+        if any(_is_reference(evidence[i].get("url", "")) for i in basis)
+        else "weak"
+    )
+
+    source_url, source_title = "", ""
+    if idx_ok:
+        source_url = evidence[idx].get("url", "")
+        source_title = evidence[idx].get("title", "")
+
+    correction = data.get("correction") if verdict == "contradicted" else None
 
     return {
         "verdict": verdict,
-        "reason": data.get("reason", ""),
+        "reason": reason,
         "evidence_quote": data.get("evidence_quote", ""),
         "source_url": source_url,
         "source_title": source_title,
-        "strength": data.get("strength", "weak"),
+        "strength": strength,
         "correction": correction,
     }
 
-
 # 6. Complete verification pipeline
+
 def verify_text(text):
     """Full pipeline: text -> list of verified claims."""
 
@@ -283,6 +416,7 @@ def verify_text(text):
 
 
 # 7. Test pipeline independently
+
 if __name__ == "__main__":
 
     sample = (
