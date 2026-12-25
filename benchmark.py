@@ -48,10 +48,8 @@ ANSWERS:
     return grades
 
 
-def run_benchmark(limit=None):
-    df = pd.read_csv(os.path.join("data", "questions.csv"), encoding="utf-8-sig").fillna("")
-    if limit:
-        df = df.head(limit)
+def run_benchmark(limit=None, csv_name="questions.csv"):
+    df = pd.read_csv(os.path.join("data", csv_name), encoding="utf-8-sig").fillna("")
 
     rows = []
     for i, q in df.iterrows():
@@ -120,10 +118,14 @@ def hall_of_fails(results, n=5):
 
 
 if __name__ == "__main__":
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
-    results = run_benchmark(limit)
+    # usage: python benchmark.py [limit or 0] [csv file in data/]
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] != "0" else None
+    csv_name = sys.argv[2] if len(sys.argv) > 2 else "questions.csv"
+    tag = "" if csv_name == "questions.csv" else "_" + os.path.splitext(csv_name)[0]
 
-    safe_model = re.sub(r"[^A-Za-z0-9._-]", "_", GEMINI_MODEL)
+    results = run_benchmark(limit, csv_name)
+
+    safe_model = re.sub(r"[^A-Za-z0-9._-]", "_", GEMINI_MODEL) + tag
     os.makedirs("results", exist_ok=True)
     results.to_csv(
         os.path.join("results", f"benchmark_{safe_model}.csv"),
@@ -133,16 +135,18 @@ if __name__ == "__main__":
 
     by_lang, failure_map = summarise(results)
     by_lang.to_csv(os.path.join("results", f"summary_{safe_model}.csv"), index=False)
-    failure_map.to_csv(os.path.join("results", f"failure_map_{safe_model}.csv"), encoding="utf-8-sig")
+    failure_map.to_csv(
+        os.path.join("results", f"failure_map_{safe_model}.csv"), encoding="utf-8-sig"
+    )
 
-    print(f"\n=== Language Gap Score ({GEMINI_MODEL}) ===")
+    print(f"\n=== Language Gap Score ({safe_model}) ===")
     print(by_lang.to_string(index=False))
     print("\n=== Failure map (accuracy % by question type) ===")
     print(failure_map.to_string())
 
     fails = hall_of_fails(results)
     if len(fails):
-        print("\n=== Hall of Fails (right in English, wrong in Hindi/Marathi) ===")
+        print("\n=== Hall of Fails (right in English, wrong in another language) ===")
         for _, r in fails.iterrows():
             print(f"\n[{r['lang']}] {r['question']}")
             print(f"  Model said: {r['model_answer']}")
