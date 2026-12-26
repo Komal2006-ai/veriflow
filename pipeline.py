@@ -163,6 +163,8 @@ def _is_reference(url):
     return any(hint in host for hint in REFERENCE_HINTS)
 
 
+_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
 _WORDS = {
     "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
     "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
@@ -170,10 +172,11 @@ _WORDS = {
 
 
 def _norm(s, words=False):
-    """Lowercase, drop commas inside numbers and ordinal suffixes, strip punctuation."""
-    s = str(s).lower()
-    s = re.sub(r"(?<=\d),(?=\d)", "", s)          # 1,50,000 -> 150000
-    s = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", s)  # 26th -> 26
+    """Lowercase, convert Devanagari digits, drop commas inside numbers and ordinal
+    suffixes, strip punctuation."""
+    s = str(s).lower().translate(_DIGITS)          # १९८७ -> 1987
+    s = re.sub(r"(?<=\d),(?=\d)", "", s)           # 1,50,000 -> 150000
+    s = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", s)   # 26th -> 26
     s = re.sub(r"[^\w]+", " ", s).strip()
     if words:
         s = " ".join(_WORDS.get(t, t) for t in s.split())
