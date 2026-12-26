@@ -127,7 +127,6 @@ def show_report(answer, results, key):
     with col3:
         st.markdown(f"### {overall}")
         st.write(note)
-        st.caption("Rule: share of claims supported by evidence (80%+ mostly accurate, 50-79% mixed, below 50% mostly unreliable).")
 
     st.download_button(
         "⬇️ Download report", build_report(answer, results),

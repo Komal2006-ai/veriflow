@@ -14,8 +14,8 @@ import pandas as pd
 from pipeline import judge_claim, search_evidence
 
 
-def run(limit=None):
-    df = pd.read_csv(os.path.join("data", "claims.csv"), encoding="utf-8-sig").fillna("")
+def run(limit=None, csv_name="claims.csv"):
+    df = pd.read_csv(os.path.join("data", csv_name), encoding="utf-8-sig").fillna("")
     if limit:
         df = df.head(limit)
 
@@ -84,8 +84,14 @@ def report(res):
 
 
 if __name__ == "__main__":
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
-    results = run(limit)
+    # usage: python selfeval.py [limit or 0] [csv file in data/]
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] != "0" else None
+    csv_name = sys.argv[2] if len(sys.argv) > 2 else "claims.csv"
+    tag = "" if csv_name == "claims.csv" else "_" + os.path.splitext(csv_name)[0]
+
+    results = run(limit, csv_name)
     os.makedirs("results", exist_ok=True)
-    results.to_csv(os.path.join("results", "selfeval.csv"), index=False, encoding="utf-8-sig")
+    results.to_csv(
+        os.path.join("results", f"selfeval{tag}.csv"), index=False, encoding="utf-8-sig"
+    )
     report(results)

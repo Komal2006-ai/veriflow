@@ -163,41 +163,40 @@ def _is_reference(url):
     return any(hint in host for hint in REFERENCE_HINTS)
 
 
-def _norm(s):
-    """Normalize text for evidence comparison."""
+_WORDS = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+    "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
+}
 
-    s = re.sub(r"(?<=\d),(?=\d)", "", str(s).lower())
 
-    return re.sub(r"[^\w]+", " ", s).strip()
+def _norm(s, words=False):
+    """Lowercase, drop commas inside numbers and ordinal suffixes, strip punctuation."""
+    s = str(s).lower()
+    s = re.sub(r"(?<=\d),(?=\d)", "", s)          # 1,50,000 -> 150000
+    s = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", s)  # 26th -> 26
+    s = re.sub(r"[^\w]+", " ", s).strip()
+    if words:
+        s = " ".join(_WORDS.get(t, t) for t in s.split())
+    return s
 
 
 def _quote_is_grounded(claim, quote, evidence):
-    """
-    Check whether the quote appears in retrieved evidence
-    and contains every number used in the claim.
-    """
-
-    q = _norm(quote)
-
-    if not q:
+    """The quote must come from the evidence (85% of its words appear there)
+    and contain every number used in the claim."""
+    q_tokens = _norm(quote, words=True).split()
+    if not q_tokens:
         return False
 
-    corpus = _norm(
-        " ".join(e.get("content", "") for e in evidence)
+    corpus = set(
+        _norm(" ".join(e.get("content", "") for e in evidence), words=True).split()
     )
-
-    if q not in corpus:
+    covered = sum(1 for t in q_tokens if t in corpus) / len(q_tokens)
+    if covered < 0.85:
         return False
 
-    q_tokens = set(q.split())
-
-    numbers = [
-        token
-        for token in _norm(claim).split()
-        if any(char.isdigit() for char in token)
-    ]
-
-    return all(token in q_tokens for token in numbers)
+    q_set = set(q_tokens)
+    numbers = [t for t in _norm(claim).split() if any(c.isdigit() for c in t)]
+    return all(t in q_set for t in numbers)
 
 
 # 3. Extract factual claims
