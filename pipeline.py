@@ -393,22 +393,18 @@ EVIDENCE:
 
 def verify_text(text):
     """Full pipeline: text -> list of verified claims."""
+    from mathcheck import check_math  # imported here to avoid a circular import
 
     results = []
 
     for item in extract_claims(text):
+        judged = check_math(item["claim"])  # None unless the claim is a calculation
 
-        evidence = search_evidence(
-            item["search_query"]
-        )
-
-        judged = judge_claim(
-            item["claim"],
-            evidence
-        )
+        if judged is None:
+            evidence = search_evidence(item["search_query"])
+            judged = judge_claim(item["claim"], evidence)
 
         judged["claim"] = item["claim"]
-
         results.append(judged)
 
     return results
